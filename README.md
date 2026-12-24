@@ -1,129 +1,133 @@
 # CT Sonnet
 
-Kuruma Mod 用の AI ドライバー。Craft Turismo（CT）のための、ルールベースの AI です。
+**English** | [日本語](README_ja.md)
 
-| マイクラ | ローダー | 要る Kuruma Mod |
+Rule-based AI drivers for [Kuruma Mod](https://www.curseforge.com/minecraft/mc-mods/kuruma).
+
+| Minecraft | Loader | Required Kuruma Mod |
 |---|---|---|
-| 1.20.1 | Forge | 2.2.0 以上 |
-| 1.21.1 | NeoForge・Fabric | 2.3.0 以上 |
-| 26.3 | NeoForge・Fabric | 2.3.0 以上 |
+| 1.20.1 | Forge | 2.2.0 or newer |
+| 1.21.1 | NeoForge, Fabric | 2.3.0 or newer |
+| 26.3 | NeoForge, Fabric | 2.3.0 or newer |
 
-Fabric 版は Fabric API も要ります。どの版も中身（AI・画面・コマンド）は同じです。
+The Fabric versions also need Fabric API. All versions have the same features (AI, screens and commands).
 
-- コースのライン（スタートライン・チェックポイント）と路面のブロックから、**レーシングラインを自動で作ります**（アウト・イン・アウトの最小曲率ライン）。
-- AI は **Kuruma の物理そのまま**で走ります。プレイヤーと同じアクセル・ブレーキ・ハンドル操作を毎ティック渡しているだけです。
-- 車を渡すと、その車の加速・ブレーキ・横グリップを**自動で測定**してから走ります。カーパックの車でも、セッティングを変えた車でも、マニュアル車でも走れます。
-- ドライバーごとに**個性**（ペース、ブレーキの深さ、ラインの取り方、毎周のばらつき）があり、はみ出しかけた区間は次の周から控えめにする**学習**もします。
-- 前に遅い車がいれば、空いている側から**追い抜き**ます。抜けなければ後ろにつきます。
+- **Builds the racing line by itself** from the course lines (start line and checkpoints) and the road blocks. It is an out-in-out line with minimum curvature.
+- The AI drive with **Kuruma's own physics**. Every tick they only send throttle, brake and steering input, just like a player.
+- Before driving, the AI **measures its car**: acceleration, braking and cornering grip. Cars from car packs, tuned cars and manual cars all work.
+- Every driver has a **personality** (pace, braking depth, line, variation from lap to lap). Drivers also **adapt**: if they nearly run off somewhere, they take that section more carefully from the next lap.
+- They **overtake** slower cars on the side that has room, and follow when there is none.
 
-## 使い方
+## Usage
 
-### 設定画面（ふだんはこちら）
+### Setup screen (the usual way)
 
-K の画面 → 「レース」のタブの下にある **「AIドライバー」**（小さい画面では「AI設定」）を押すと、AI のセットアップ画面が開きます。
+Press K, go to the race tab and click **AI drivers** at the bottom (**AI cars** on small screens).
 
-- 左が車の一覧。**クラスで絞り込み**（このレースの決まりに合う車／自分の車に近い速さの車／Kuruma で作ったクラス／性能ランク S〜D）と名前の検索ができます。車を押すと右の出走リストに加わります（31 台まで。同じ車を何台でも）
-- 右が出走リスト（上ほど前のグリッド）。行を押すと**色を選べます**。「x」で外します
-- **「自動で選ぶ」**は、左で選んでいるクラスの中から、決めた台数ぶんの車と色を選びます。レースの決まりに合わない車は選びません
-- 「○台をエントリー」で、受付中のレースに参加します（前に出した AI とは入れ替わります）。「レースを開いたら自動で参加」を入れておくと、レースを開いただけで参加します
-- 出走リストは手元の `config/ctsonnet_lineup.json` に残り、次に開いたときも同じメンバーです
-- レースが終わると（リザルトが出てから）**30 秒後に AI の車は自動で消えます**。主催者がレースを取りやめたときも同じです。`/ctsonnet spawn` で出した車は消えません
-- 使えるのはレースの主催者と OP です（主催者に使わせたくなければ `hostCanAddAi` を false に）
+- The left side lists the cars. You can **filter by class** (cars that fit this race's rules, cars about as fast as yours, classes made in Kuruma, performance ranks S to D) and search by name. Click a car to add it to the line-up on the right. You can have up to 31 AI, and the same car can be added more than once.
+- The right side is the line-up (top = front of the grid). Click a row to **choose its colour**, or "x" to remove it.
+- **Auto pick** fills the line-up with the number of cars you set, with colours, from the class selected on the left. It never picks cars that break the race rules.
+- **Enter (number) AI** enters them in the open race and replaces any AI entered before. With **Enter when I open a race** turned on, they enter as soon as you open a race.
+- The line-up is saved on your computer in `config/ctsonnet_lineup.json`, so you get the same drivers next time.
+- **AI cars are removed automatically 30 seconds after the race ends** (counted from the results), or after the host cancels it. Cars placed with `/ctsonnet spawn` stay.
+- The race host and operators can use this screen. Set `hostCanAddAi` to false to allow operators only.
 
-**性能ランク**は、AI に筑波サーキットを走らせたタイムに合わせた速さの目安です（パワーウエイトレシオ・駆動方式・グリップ・ダウンフォース・空気抵抗から計算）。
+The **performance rank** is a guide to how fast a car is. It is calculated from power-to-weight ratio, drivetrain, grip, downforce and drag, and matched to the lap times the AI set at Tsukuba Circuit.
 
-### チェックポイント自動作成の画面
+### Auto checkpoints screen
 
-K の画面 → 「レース」のタブの左下にある **「チェックポイント自動」** を押すと開きます（OP だけ。レースを開いている間は出ません）。必要なのは**スタートラインだけ**です。
+Press K, go to the race tab and click **Auto checkpoints** at the bottom left (operators only, hidden while a race is open). All you need is a **start line**.
 
-- 左が上から見たコースの地図。灰色が路面、緑がスタートラインと進む向き、赤が選んでいるルート、黄色が置かれるチェックポイントです。白い細い線は、ほかのルートです
-- 右に見つかったルートが並びます（おすすめの順。8 個まで）。押すと地図の線が変わります
-- 出てこないルートや特定の道を通したいときは、**地図の道をクリック**して青い印を置きます。印を全部通るルートだけを探し直します。印をもう一度押すと消えます
-- スライダーでチェックポイントの数を変えられます。少なすぎて別の道と区別できないときは、必要な数まで自動で増えます
-- 「このルートで置く」で、コースのチェックポイントが置き換わります（そのコースのタイムの記録は消えます）
-- ホイールで拡大、右ドラッグで移動。コースのブロックを変えたら「路面を読み直す」
+- The left side is a map of the course from above. Grey is road, green is the start line and driving direction, red is the selected route, and yellow marks the checkpoints that will be placed. Thin white lines are the other routes.
+- The right side lists the routes it found, best first (up to 8). Click one to show it on the map.
+- If the route you want is missing, or you want to pass through a certain road, **click that road on the map** to place a blue mark. It searches again for routes that pass every mark. Click a mark again to remove it.
+- Use the slider to change the number of checkpoints. If there are too few to tell the route from other roads, more are added automatically.
+- **Use this route** replaces the checkpoints of the course. This clears the lap records of that course.
+- Scroll to zoom and right-drag to move. After changing the blocks of the course, click **Read road again**.
 
-### コマンド
+### Commands
 
-コマンドはすべて OP 権限（レベル 2）が必要です。`<コース>` は Kuruma の `/kuruma-admin course` で作ったコースの名前です。
+All commands need operator permission (level 2). `<course>` is the name of a course made with Kuruma's `/kuruma-admin course`.
 
-| コマンド | 内容 |
+| Command | What it does |
 |---|---|
-| `/ctsonnet line show <コース> [秒]` | レーシングラインを粒で表示（赤＝AI のライン、白＝路面の端、緑＝スタート） |
-| `/ctsonnet line build <コース>` | レーシングラインを作り直す（路面を積み直したとき） |
-| `/ctsonnet checkpoints` | **チェックポイント自動作成の画面を開く**（K の画面のボタンと同じ） |
-| `/ctsonnet checkpoints auto <コース> [ルート番号]` | 画面を使わずに、チェックポイントを自動で置く（番号を省くとおすすめのルート）。前からあるチェックポイントは置き換わり、そのコースのタイムの記録は消える |
-| `/ctsonnet checkpoints clear <コース>` | チェックポイントを全部消す |
-| `/ctsonnet race add [台数] [強さ 0〜1] [hotbar\|random]` | **受付中の Kuruma のレースに AI をエントリーさせる**。AI はスタートラインの後ろに並び、Kuruma の信号でスタート。順位表・ラップ・リザルトは Kuruma のものに AI も並ぶ |
-| `/ctsonnet race remove` | Kuruma のレースに出ている AI を抜けさせて片付ける |
-| `/ctsonnet spawn <コース> [台数] [強さ 0〜1] [hotbar\|random]` | AI だけをグリッドに並べる（`/ctsonnet go` でスタート） |
-| `/ctsonnet go [コース]` | スタート |
-| `/ctsonnet hold [コース]` | 止めて待たせる |
-| `/ctsonnet remove [コース]` | AI の車を消す |
-| `/ctsonnet list` | AI の一覧（状態・周回数・速度） |
+| `/ctsonnet line show <course> [seconds]` | Shows the racing line with particles (red = AI line, white = road edges, green = start) |
+| `/ctsonnet line build <course>` | Rebuilds the racing line (use it after changing the road) |
+| `/ctsonnet checkpoints` | **Opens the auto checkpoints screen** (same as the button on the K screen) |
+| `/ctsonnet checkpoints auto <course> [route number]` | Places checkpoints without the screen (best route if the number is left out). Replaces the existing checkpoints and clears the lap records of the course |
+| `/ctsonnet checkpoints clear <course>` | Deletes all checkpoints of the course |
+| `/ctsonnet race add [count] [strength 0-1] [hotbar\|random]` | **Enters AI in the open Kuruma race.** They line up behind the start line, start on Kuruma's lights, and appear in Kuruma's standings, laps and results |
+| `/ctsonnet race remove` | Withdraws the AI from the Kuruma race and removes their cars |
+| `/ctsonnet spawn <course> [count] [strength 0-1] [hotbar\|random]` | Places AI on the grid without a race (start them with `/ctsonnet go`) |
+| `/ctsonnet go [course]` | Starts them |
+| `/ctsonnet hold [course]` | Stops them and makes them wait |
+| `/ctsonnet remove [course]` | Removes the AI cars |
+| `/ctsonnet list` | Lists the AI (state, laps, speed) |
 
-**AI の車の選び方**（最後の引数）
+**How the cars are chosen** (last argument)
 
-- `hotbar`（省略時）… ホットバー（1〜9 番）に入っている車のアイテムを、左から順に 1 台ずつ AI に配る。台数が多ければ最初に戻る。回収した車ならセッティングも渡る。ホットバーに車が無ければ既定の車
-- `random` … 読み込まれている車種（カーパックの車を含む）からランダム
+- `hotbar` (default): uses the car items in your hotbar (slots 1 to 9), from left to right, and starts over if there are more AI than cars. Cars you picked up keep their tuning. If there is no car in your hotbar, the default car is used.
+- `random`: picks from all loaded cars, including car packs.
 
-### はじめての手順
+### First race
 
-1. Kuruma のコマンドでコースを作り、スタートラインを引く
-2. K の画面の「チェックポイント自動」でルートを選んで、チェックポイントを置く（自分で引いたときは、`/ctsonnet line show <コース>` で赤い線がコースに沿っているか確認）
-3. K の画面でそのコースのレースを開く（いつもの Kuruma のレース）
-4. 同じ画面の「AIドライバー」を押し、車を選んで（または「自動で選ぶ」）「エントリー」
-5. 自分もエントリーして、AI の後ろに並ぶ。K の画面からスタート
+1. Make a course and its start line with Kuruma's commands: run `/kuruma-admin point` at each edge of the road, then face the driving direction and run `/kuruma-admin course create <name>`.
+2. Click **Auto checkpoints** on the K screen, choose a route and place the checkpoints. If you placed them yourself, use `/ctsonnet line show <course>` to check that the red line follows the course.
+3. Open a race on that course from the K screen (a normal Kuruma race).
+4. On the same screen click **AI drivers**, choose cars (or use **Auto pick**) and enter them.
+5. Join the race yourself, line up behind the AI, and start from the K screen.
 
-### レーシングラインの作られ方
+### How the racing line is made
 
-- **ラインの下に敷かれているブロックと同じ種類のブロック**を路面と見なします。黒コンクリートのアスファルトと赤白の縁石なら、その 3 種類が路面になり、芝生や砂利は路面になりません。
-- ラインが路面の幅いっぱいに引かれていなくても大丈夫です（真ん中からずれていても補正します）。
-- ラインの端が芝生や仕切りのブロックにかかっていても大丈夫です。真ん中あたりのブロックを路面とみなし、端の芝生・土・砂や、路面より高い壁、コースの外まで広く続いているブロックは路面に数えません。
-- **路面に描かれた白線や文字は、色のちがうブロックでも路面として走れます**（スタートライン、横断する線、矢印、破線など）。コースの両端に長く続く線は、道の端とみなします。
-- **スタート枠が描かれていれば（4 つ以上）、AI はその枠の中に並びます。**縦の列にそろって同じ間隔で並んでいるものだけを枠とみなすので、近くの矢印や線の上には並びません。枠が足りなければ、いちばん後ろの枠の後ろに続きます。
-- 自動作成は、分かれ道をすべて調べて、1 周できるルートを全部見つけます。**分かれ道で折り返すルート（ピットの入口から逆走して入るなど）は候補に出しません。**
-- 線がおかしな道を通るとき（ピットロードを通る、交差点で曲がり間違える）は、その場所にチェックポイントを足してください。
-- 路面と同じブロックがコースの外まで続いていると（駐車場など）、そこまで路面に含まれます。
+- **Blocks of the same kind as those under the course lines** count as road. If the lines are on black concrete with red and white kerbs, those three blocks are road, while grass and gravel are not.
+- The lines don't have to cover the full width of the road, and they can be off centre.
+- The ends of a line may touch grass or barriers. The blocks near the middle decide what is road. Grass, dirt and sand at the ends, walls higher than the road, and blocks that spread far outside the course are not counted.
+- **White lines and letters painted on the road count as road even if they are other blocks** (start lines, lines across the road, arrows, dashes and so on). Long lines along both sides are treated as the edges of the road.
+- **If grid boxes are painted (4 or more), the AI line up inside them.** Only marks in columns with even spacing count as grid boxes, so arrows and other lines nearby are ignored. If there are not enough boxes, the rest line up behind the last one.
+- The auto checkpoints check every junction and find all routes that make a full lap. **Routes that turn back at a junction are not offered** (for example, entering the pit lane the wrong way).
+- If the line takes a wrong road, such as the pit lane, add a checkpoint there.
+- If the road blocks continue outside the course (such as a car park), that area counts as road too.
 
-### 知っておいてほしいこと
+### Good to know
 
-- AI がいる間はコースのチャンクを読み込んだままにするので、プレイヤーが離れても AI は走り続けます。
-- ヘアピンのようなきついコーナーでは、内側の壁や縁石から離れて回り、頂点の位置を車ごと・周ごとに散らします。インへの飛び込みやブロックもしません（内側に集まって詰まらないように）。
-- 壁や車に引っかかって動けなくなると、1 秒ほどで自分で少し下がり、外側をよけて走り直します。止まっている車は、コーナーの中でも広いほうへよけて通ります。
-- 1 ブロックの段は、車が登れないので壁とみなします（階段状に積んだバンクなど）。段を越えないと 1 周できないコースだけは、段も路面に含めます。
-- 止まったまま・コースから大きく外れたまま・ひっくり返ったままだと、6 秒（設定で変更可）でコースへ戻ります。
-- レース中にチェックポイントを取りこぼした AI は、すぐにそのチェックポイントの手前へ戻ります（まる 1 周よけいに走らないように）。
-- レースの決まりで TCS・ABS が禁止なら、AI の車のそれは自動で切ります。決まりに合わない AI の車は、スタートのときに片付けられます。
-- AI の車にプレイヤーが乗ると、その間は AI は運転しません。
-- AI は Kuruma のレースに「参加者の 1 人」として出ます。AI の周回タイムは Kuruma のコースの記録（ランキング）には残しません。
-- Kuruma のレースへの参加のために、Kuruma の中に Mixin で手を入れています（プレイヤーの一覧・UUID からの検索・周回の記録・レース主催画面のボタン）。Kuruma を更新したときに動かなくなったら、そこを直す必要があります。
-- サーバーを止めると AI の車は消えます。
+- The chunks of the course stay loaded while AI are there, so they keep driving when players are far away.
+- In tight corners such as hairpins, the AI keep away from the inside wall and kerb, and the apex varies by car and lap. They don't dive to the inside or block, so they don't jam up there.
+- An AI stuck against a wall or a car backs up after about a second and goes around it. They pass stopped cars on the wider side, even in corners.
+- A step of one block counts as a wall because cars can't climb it (for example, banking built like stairs). Steps count as road only if there is no other way to complete a lap.
+- An AI that is stopped, far off the course or upside down is put back on the course after 6 seconds (configurable).
+- An AI that misses a checkpoint in a race is put back just before it, so it doesn't lose a whole lap.
+- If the race rules ban TCS or ABS, it is turned off on the AI cars. AI cars that break the rules are removed at the start.
+- While a player is in the driver's seat of an AI car, the AI doesn't drive it.
+- The AI race as normal entrants in Kuruma. Their lap times are not saved to Kuruma's course rankings.
+- To enter Kuruma races, this mod uses Mixins on Kuruma (player list, lookup by UUID, lap records, and buttons on the race host screen). If a Kuruma update breaks something, look there first.
+- AI cars are removed when the server stops.
 
-### 設定
+### Settings
 
-Forge 1.20.1 版はワールドの `serverconfig/ctsonnet-server.toml`、NeoForge・Fabric 版は `config/ctsonnet.toml`（全ワールド共通。書き換えたらゲームを起動し直す）。
+Forge 1.20.1 uses `serverconfig/ctsonnet-server.toml` in the world folder. NeoForge and Fabric use `config/ctsonnet.toml`, shared by all worlds (restart the game after editing it).
 
-NeoForge・Fabric 版のマルチプレイでは、`nameDistance` だけは見る人それぞれの手元の設定が、ほかはサーバーの設定が効きます。
+In multiplayer on NeoForge and Fabric, `nameDistance` is read from each player's own file. Everything else comes from the server.
 
-| 項目 | 既定 | 内容 |
+| Setting | Default | Description |
 |---|---|---|
-| `scanRadius` | 320 | ラインから何ブロック離れた範囲まで路面を探すか |
-| `maxRoadBlocks` | 800000 | 路面として読むブロック数の上限 |
-| `respawnSeconds` | 6.0 | コースへ戻すまでの秒数 |
-| `wetGrip` | 0.75 | 雨のときに AI が見込むグリップの倍率 |
-| `showNames` | true | AI の車の上に名前を出すか |
-| `nameDistance` | 25 | 名前を出す距離（ブロック）。これより遠い AI の名前は隠す（1〜64） |
-| `headlights` | AUTO | AI の車のヘッドライト。AUTO で暗くなったら自動で点灯、ON でいつも点灯、OFF で点けない |
-| `catchUp` | 1.0 | レースで集団をまとめる強さ（離された車は少し攻め、独走する先頭は少し控える。最大 3% ほど） |
-| `hostCanAddAi` | true | OP でない主催者も、設定画面から AI を出せるか |
-| `removeAfterRaceSeconds` | 30 | レースが終わってから、AI の車を自動で消すまでの秒数。0 なら自動では消さない |
+| `scanRadius` | 320 | How far from the course lines to look for road, in blocks |
+| `maxRoadBlocks` | 800000 | Maximum number of road blocks to read |
+| `respawnSeconds` | 6.0 | Seconds before a stuck AI is put back on the course |
+| `wetGrip` | 0.75 | Grip multiplier the AI expects in rain |
+| `showNames` | true | Show names above AI cars |
+| `nameDistance` | 25 | Show names only within this many blocks (1 to 64) |
+| `headlights` | AUTO | AUTO = on when it gets dark, ON = always on, OFF = always off |
+| `catchUp` | 1.0 | How strongly the pack is kept together, from 0 to 1. Drivers who fall behind push a little harder and a runaway leader eases off (about 3% at most) |
+| `hostCanAddAi` | true | Let race hosts who are not operators add AI from the setup screen |
+| `removeAfterRaceSeconds` | 30 | Seconds after a race ends before the AI cars are removed. 0 = never |
 
-## ビルドのしかた
+## Building
 
-**全部まとめて作る**: `build-all.bat` をダブルクリックする。`build/libs` に 5 つの jar ができる。
+You need Java 17 to run Gradle, and an internet connection. For the Forge 1.20.1 version, first put the Kuruma Mod jar for Forge 1.20.1 in the `libs` folder as `kurumamod-forge-1.20.1-2.2.0.jar`. To use another version, change `kuruma_version` in `gradle.properties`.
 
-| ファイル | 入れる先 |
+**Everything at once (Windows):** run `build-all.bat`. The five jars appear in `build/libs`.
+
+| File | For |
 |---|---|
 | `ctsonnet-forge-1.20.1-0.1.0.jar` | Forge 1.20.1 |
 | `ctsonnet-neoforge-1.21.1-0.1.0.jar` | NeoForge 1.21.1 |
@@ -131,36 +135,33 @@ NeoForge・Fabric 版のマルチプレイでは、`nameDistance` だけは見�
 | `ctsonnet-neoforge-26.3-0.1.0.jar` | NeoForge 26.3 |
 | `ctsonnet-fabric-26.3-0.1.0.jar` | Fabric 26.3 |
 
-**Forge 1.20.1 版だけ**: Kuruma Mod の Forge 1.20.1 版の jar を `libs` フォルダに入れて名前を `kurumamod-forge-1.20.1-2.2.0.jar` にし
-（別の版を使うときは `gradle.properties` の `kuruma_version` を合わせる）、このフォルダで `gradlew.bat build`。Java 17 が必要。
+**Forge 1.20.1 only:** run `gradlew build` in this folder.
 
-**NeoForge・Fabric 版だけ**: `versions` フォルダで `gradlew.bat build`。Kuruma Mod は Modrinth から自動でダウンロードされる
-（版は `versions/gradle.properties` の `kuruma_version`）。Java 21 と 25 は、無ければ自動で用意される。
+**NeoForge and Fabric only:** run `gradlew build` in the `versions` folder. Kuruma Mod is downloaded from Modrinth (its version is `kuruma_version` in `versions/gradle.properties`). Java 21 and 25 are downloaded if you don't have them.
 
-開発用にゲームを起動するときは、`versions` フォルダで `gradlew.bat :neoforge-26.3:runClient` のように打つ
-（`neoforge-1.21.1`・`fabric-1.21.1`・`neoforge-26.3`・`fabric-26.3`）。
+To start the game for development, run for example `gradlew :neoforge-26.3:runClient` in the `versions` folder (`neoforge-1.21.1`, `fabric-1.21.1`, `neoforge-26.3` or `fabric-26.3`).
 
-## ファイルの構成
+## Project layout
 
-**`src/main` は 5 つの版すべてで同じコード**です。ここを直せば、全部の版に反映されます。
+**`src/main` is shared by all five versions**, so a change there applies to every version.
 
-- `src/forge/` … Forge 1.20.1 版だけのコード（入り口・設定・パケット）
-- `versions/common/` … NeoForge・Fabric の 4 つで同じコード
-- `versions/1.21.1/`・`versions/26.3/` … その版だけのコード。`common` の `platform/Mc.java` に、マイクラの版で書き方が変わるところを集めてある（`src/forge` にも同じ名前のものがある）
-- `src/main/java/com/velleagle/ctsonnet/ai/` … AI の頭脳（マイクラに依存しない）
-  - `TrackBuilder` 路面からコースの中心線と道幅を作る
-  - `RouteFinder` 路面から、1 周できるルートを全部見つける
-  - `CourseSurvey` 見つけたルートを走れるコースにして、チェックポイントを置く場所を決める
-  - `RacingLine` レーシングラインを求める
-  - `CarCapability` 車の性能を Kuruma の物理で測る
-  - `SpeedProfile` 各地点の目標速度（ブレーキポイント）を決める
-  - `AiDriver` 運転そのもの（ハンドル・アクセル・ブレーキ・追い抜き・学習）
-  - `Personality` ドライバーの個性
-- `src/main/java/com/velleagle/ctsonnet/race/` … マイクラの中で AI を動かす部分
-- `src/main/java/com/velleagle/ctsonnet/world/` … ワールドのブロックとコースを読む部分
-- `src/main/java/com/velleagle/ctsonnet/command/` … `/ctsonnet` コマンド
-- `devtools/sim/` … マイクラを起動せずに AI を走らせるテスト（Mod には入らない）
+- `src/forge/`: code for Forge 1.20.1 only (entry point, config, packets)
+- `versions/common/`: code shared by the four NeoForge and Fabric versions
+- `versions/1.21.1/`, `versions/26.3/`: code for one Minecraft version. `platform/Mc.java` in each `common` folder holds everything that differs between Minecraft versions (`src/forge` has its own copy)
+- `src/main/java/com/velleagle/ctsonnet/ai/`: the AI itself, independent of Minecraft
+  - `TrackBuilder`: finds the centre line and width of the course from the road
+  - `RouteFinder`: finds every route that makes a full lap
+  - `CourseSurvey`: turns a route into a drivable course and decides where checkpoints go
+  - `RacingLine`: calculates the racing line
+  - `CarCapability`: measures a car with Kuruma's physics
+  - `SpeedProfile`: sets the target speed at each point (braking points)
+  - `AiDriver`: the driving (steering, throttle, brakes, overtaking, adapting)
+  - `Personality`: the character of each driver
+- `src/main/java/com/velleagle/ctsonnet/race/`: runs the AI inside Minecraft
+- `src/main/java/com/velleagle/ctsonnet/world/`: reads blocks and courses from the world
+- `src/main/java/com/velleagle/ctsonnet/command/`: the `/ctsonnet` commands
+- `devtools/sim/`: tests that run the AI without Minecraft (not included in the mod)
 
-## ライセンス
+## License
 
-GPL-3.0-only（Kuruma Mod と同じ）。
+GPL-3.0-only, the same as Kuruma Mod.
