@@ -1,0 +1,84 @@
+// 4 つの build.gradle が読む、共通の決めごと
+def loader = project.name.substring(0, project.name.indexOf('-'))
+def shared = rootProject.file('../src/main')
+
+group = mod_group_id
+version = mod_version
+
+base {
+    archivesName = "${mod_id}-${loader}-${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+
+sourceSets.main {
+    java {
+        srcDir new File(shared, 'java')
+        srcDir rootProject.file('common/src/main/java')
+        srcDir rootProject.file("${minecraft_version}/common/src/main/java")
+    }
+    resources {
+        srcDir rootProject.file('common/src/main/resources')
+    }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+// Kuruma Mod。手元の libs にあればそれを、無ければ Modrinth から
+def local = rootProject.file("../libs/kurumamod-${loader}-${minecraft_version}-${kuruma_version}.jar")
+project.ext.kuruma = local.exists() ? files(local)
+        : "maven.modrinth:ghlgwxFS:${kuruma_version}-${loader}${minecraft_version == '1.21.1' ? '' : '-' + minecraft_version}"
+
+// MOD の情報（neoforge.mods.toml・fabric.mod.json）の ${...} を、gradle.properties の値で埋める
+def values = [mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+              mod_authors: mod_authors, mod_description: mod_description,
+              minecraft_version_range: minecraft_version_range, loader_version_range: loader_version_range,
+              java_version: java_version, kuruma_version_range: kuruma_version_range]
+if (loader == 'neoforge') {
+    values.neo_version_range = neo_version_range
+}
+tasks.named('processResources', ProcessResources).configure {
+    // Forge 1.20.1 用の mods.toml と pack.mcmeta は入れない
+    from(new File(shared, 'resources')) {
+        exclude 'META-INF/mods.toml', 'pack.mcmeta'
+    }
+    inputs.properties values
+    filteringCharset = 'UTF-8'
+    filesMatching(['META-INF/neoforge.mods.toml', 'fabric.mod.json']) {
+        expand values
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('jar', Jar).configure {
+    from(rootProject.file('../LICENSE')) {
+        rename { "${it}_${mod_id}" }
+    }
+}
+
+// できた jar を、Forge 1.20.1 版と同じ 1 つ上の build/libs へも置く
+tasks.named('build').configure {
+    def jarTask = tasks.names.contains('remapJar') ? tasks.named('remapJar') : tasks.named('jar')
+    def out = rootProject.file('../build/libs')
+    doLast {
+        copy {
+            from jarTask.flatMap { it.archiveFile }
+            into out
+        }
+    }
+}

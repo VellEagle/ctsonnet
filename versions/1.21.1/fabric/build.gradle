@@ -1,0 +1,25 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.18.1'
+}
+
+apply from: rootProject.file('common.gradle')
+
+loom {
+    runs {
+        client {
+            runDir = "../../run/${project.name}"
+        }
+        server {
+            runDir = "../../run/${project.name}-server"
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    // Forge 版・NeoForge 版と同じ Mojang の名前で書く
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    modImplementation kuruma
+}

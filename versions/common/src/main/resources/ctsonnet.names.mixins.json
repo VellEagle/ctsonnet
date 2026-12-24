@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.velleagle.ctsonnet.mixin.names",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "NameTagMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

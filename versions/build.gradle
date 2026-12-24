@@ -1,0 +1,8 @@
+// MOD の版・名前・説明などは、Forge 1.20.1 版と同じ 1 つ上の gradle.properties を読む（2 か所を直さずに済むように）
+def shared = new Properties()
+file('../gradle.properties').withReader('UTF-8') { shared.load(it) }
+subprojects {
+    ['mod_id', 'mod_name', 'mod_license', 'mod_version', 'mod_group_id', 'mod_authors', 'mod_description'].each {
+        project.ext.set(it, shared.getProperty(it))
+    }
+}

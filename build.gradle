@@ -1,0 +1,96 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-forge-${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            // 開発環境ではマイクラが公式名（Mojang 名）で動くが、配布版の Kuruma の jar は
+            // SRG 名（m_91385_ など）で mixin の行き先を書いている。その名前を読み替えさせる
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {
+            // 開発環境で CT Sonnet の Mixin を読ませる（配布する jar では MANIFEST の MixinConfigs で読まれる）
+            args '-mixin.config=ctsonnet.mixins.json'
+        }
+        server {
+            args '--nogui', '-mixin.config=ctsonnet.mixins.json'
+        }
+    }
+}
+
+repositories {
+    // Kuruma Mod の jar は libs フォルダから読む（kurumamod-forge-1.20.1-<版>.jar）
+    flatDir {
+        dirs 'libs'
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation fg.deobf("blank:kurumamod-forge-${minecraft_version}:${kuruma_version}")
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version   : minecraft_version, minecraft_version_range: minecraft_version_range,
+            forge_version       : forge_version, forge_version_range: forge_version_range,
+            loader_version_range: loader_version_range,
+            kuruma_version_range: kuruma_version_range,
+            mod_id              : mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors         : mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                // Kuruma のレースへ AI を混ぜる Mixin
+                'MixinConfigs'            : 'ctsonnet.mixins.json'
+        ])
+    }
+    from('LICENSE') {
+        rename { "${it}_${mod_id}" }
+    }
+    finalizedBy 'reobfJar'
+}
+
+// どの版でも同じコードは src/main、Forge 1.20.1 だけのコードは src/forge（NeoForge・Fabric 版は versions/ の別のビルド）
+sourceSets.main.java.srcDir 'src/forge/java'
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

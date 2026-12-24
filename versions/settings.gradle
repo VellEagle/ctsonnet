@@ -1,0 +1,44 @@
+// CT Sonnet の NeoForge / Fabric 版（Minecraft 1.21.1 と 26.3）のビルド。
+//
+// Forge 1.20.1 版は 1 つ上のフォルダのビルドで作る。26.3 の道具は Gradle 9 が要るのに、1.20.1 の ForgeGradle 6 は
+// Gradle 8 でしか動かないので、ビルドを 2 つに分けてある。両方まとめて作るときは 1 つ上の build-all.bat。
+//
+//   ../src/main/       どの版でも同じコード（AI・画面・レースとのつなぎ）。Forge 1.20.1 版と同じものを使う
+//   common/            NeoForge・Fabric の 4 つで同じコード
+//   <版>/common/       その Minecraft の版だけのコード（platform/Mc.java など）
+//   <版>/neoforge/     NeoForge の入り口とパケット
+//   <版>/fabric/       Fabric の入り口とパケット
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven {
+            name = 'NeoForged'
+            url = 'https://maven.neoforged.net/releases'
+        }
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+    }
+    resolutionStrategy {
+        eachPlugin {
+            // Loom は 26.x 用（名前の付け直しなし）と 1.21.x まで用（あり）で名前が違うが、中身は同じ jar
+            if (requested.id.id in ['net.fabricmc.fabric-loom', 'net.fabricmc.fabric-loom-remap']) {
+                useModule("net.fabricmc:fabric-loom:${requested.version}")
+            }
+        }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'ctsonnet-versions'
+
+['1.21.1', '26.3'].each { minecraft ->
+    ['neoforge', 'fabric'].each { loader ->
+        include "${loader}-${minecraft}"
+        project(":${loader}-${minecraft}").projectDir = file("${minecraft}/${loader}")
+    }
+}

@@ -1,0 +1,30 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+apply from: rootProject.file('common.gradle')
+
+neoForge {
+    version = neo_version
+    runs {
+        client {
+            client()
+            gameDirectory = rootProject.file("run/${project.name}")
+        }
+        server {
+            server()
+            gameDirectory = rootProject.file("run/${project.name}-server")
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    implementation kuruma
+}
