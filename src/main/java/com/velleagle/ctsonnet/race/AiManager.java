@@ -64,6 +64,8 @@ public final class AiManager {
     private static final List<LineViewer> VIEWERS = new ArrayList<>();
     private static final Random RANDOM = new Random();
     private static long ticks;
+    /** 並べた車がワールドに現れるのを待つ長さ（30 秒）。 */
+    private static final int ARRIVE_TICKS = 600;
 
     private record LineViewer(UUID player, ResourceKey<Level> dimension, String course, long until) {
     }
@@ -143,6 +145,7 @@ public final class AiManager {
                     CapabilityStore.request(spec), raceTrack);
             // 先に登録しておく（出した瞬間の「知らない AI の車」の掃除に引っかからないように）
             RACERS.put(car.getUUID(), racer);
+            racer.arriving = car;
             if (!level.addFreshEntity(car)) {
                 RACERS.remove(car.getUUID());
                 continue;
@@ -229,7 +232,7 @@ public final class AiManager {
                 joined++;
             } else {
                 // エントリーできなかった（信号が点いた後など）。並べた車は片付ける
-                Entity car = level.getEntity(racer.carId);
+                Entity car = racer.car(level);
                 if (car != null) {
                     car.discard();
                 }
@@ -276,7 +279,7 @@ public final class AiManager {
             KurumaLink.leave(racer.carId);
             ServerLevel where = server.getLevel(racer.dimension);
             if (where != null) {
-                Entity entity = where.getEntity(racer.carId);
+                Entity entity = racer.car(where);
                 if (entity != null) {
                     entity.discard();
                 }
@@ -297,7 +300,7 @@ public final class AiManager {
                 continue;
             }
             KurumaLink.leave(racer.carId);
-            Entity entity = level.getEntity(racer.carId);
+            Entity entity = racer.car(level);
             if (entity != null) {
                 entity.discard();
             }
@@ -326,8 +329,17 @@ public final class AiManager {
                 continue;
             }
             Entity entity = level.getEntity(racer.carId);
+            if (entity != null) {
+                racer.arriving = null;
+            } else if (racer.car(level) != null && racer.arrivingTicks++ < ARRIVE_TICKS) {
+                // 並べたばかりで、グリッドのチャンクをまだ読み込んでいる。現れるまで待つ
+                continue;
+            }
             if (!(entity instanceof CarEntity car) || !car.isAlive()) {
                 // 消された、または読み込み範囲の外へ出て片付けられた
+                if (racer.arriving != null) {
+                    racer.arriving.discard();
+                }
                 KurumaLink.leave(racer.carId);
                 it.remove();
                 continue;

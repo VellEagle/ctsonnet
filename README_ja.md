@@ -86,6 +86,7 @@ K の画面 → 「レース」のタブの左下にある **「チェックポ�
 - **スタート枠が描かれていれば（4 つ以上）、AI はその枠の中に並びます。**縦の列にそろって同じ間隔で並んでいるものだけを枠とみなすので、近くの矢印や線の上には並びません。枠が足りなければ、いちばん後ろの枠の後ろに続きます。
 - 自動作成は、分かれ道をすべて調べて、1 周できるルートを全部見つけます。**分かれ道で折り返すルート（ピットの入口から逆走して入るなど）は候補に出しません。**
 - 線がおかしな道を通るとき（ピットロードを通る、交差点で曲がり間違える）は、その場所にチェックポイントを足してください。
+- **[Roads](https://www.curseforge.com/minecraft/mc-mods/roads) で作った道も走れます。**階層ブロックは実際の高さで読むので、坂やバンクも走れます。Roads の線には当たり判定が無いので、AI はその上をそのまま走り、線には気づきません（アスファルトの端までが路面になります。Roads で描いたスタート枠には並びません）。
 - 路面と同じブロックがコースの外まで続いていると（駐車場など）、そこまで路面に含まれます。
 
 ### 知っておいてほしいこと
@@ -127,11 +128,11 @@ NeoForge・Fabric 版のマルチプレイでは、`nameDistance` だけは見�
 
 | ファイル | 入れる先 |
 |---|---|
-| `ctsonnet-forge-1.20.1-0.1.0.jar` | Forge 1.20.1 |
-| `ctsonnet-neoforge-1.21.1-0.1.0.jar` | NeoForge 1.21.1 |
-| `ctsonnet-fabric-1.21.1-0.1.0.jar` | Fabric 1.21.1 |
-| `ctsonnet-neoforge-26.3-0.1.0.jar` | NeoForge 26.3 |
-| `ctsonnet-fabric-26.3-0.1.0.jar` | Fabric 26.3 |
+| `ctsonnet-forge-1.20.1-0.1.1.jar` | Forge 1.20.1 |
+| `ctsonnet-neoforge-1.21.1-0.1.1.jar` | NeoForge 1.21.1 |
+| `ctsonnet-fabric-1.21.1-0.1.1.jar` | Fabric 1.21.1 |
+| `ctsonnet-neoforge-26.3-0.1.1.jar` | NeoForge 26.3 |
+| `ctsonnet-fabric-26.3-0.1.1.jar` | Fabric 26.3 |
 
 **Forge 1.20.1 版だけ**: Kuruma Mod の Forge 1.20.1 版の jar を `libs` フォルダに入れて名前を `kurumamod-forge-1.20.1-2.2.0.jar` にし
 （別の版を使うときは `gradle.properties` の `kuruma_version` を合わせる）、このフォルダで `gradlew.bat build`。Java 17 が必要。

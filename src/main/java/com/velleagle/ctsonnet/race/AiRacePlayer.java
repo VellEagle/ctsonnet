@@ -116,7 +116,7 @@ public final class AiRacePlayer implements RacePlayer {
 
     @Override
     public RaceCar drivenCar() {
-        Entity entity = level.getEntity(racer.carId);
+        Entity entity = racer.car(level);
         if (entity instanceof CarEntity car && car.isAlive() && car.getControllingPassenger() == null) {
             return McRaceServer.car(car);
         }

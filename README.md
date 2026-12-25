@@ -86,6 +86,7 @@ All commands need operator permission (level 2). `<course>` is the name of a cou
 - **If grid boxes are painted (4 or more), the AI line up inside them.** Only marks in columns with even spacing count as grid boxes, so arrows and other lines nearby are ignored. If there are not enough boxes, the rest line up behind the last one.
 - The auto checkpoints check every junction and find all routes that make a full lap. **Routes that turn back at a junction are not offered** (for example, entering the pit lane the wrong way).
 - If the line takes a wrong road, such as the pit lane, add a checkpoint there.
+- **[Roads](https://www.curseforge.com/minecraft/mc-mods/roads) works too.** The AI read its layered blocks at their real height, so they can drive its slopes and banked curves. Its painted lines have no collision, so the AI drive over them and do not see them: the whole asphalt counts as road, and grid boxes painted with Roads are not used for the starting grid.
 - If the road blocks continue outside the course (such as a car park), that area counts as road too.
 
 ### Good to know
@@ -129,11 +130,11 @@ You need Java 17 to run Gradle, and an internet connection. For the Forge 1.20.1
 
 | File | For |
 |---|---|
-| `ctsonnet-forge-1.20.1-0.1.0.jar` | Forge 1.20.1 |
-| `ctsonnet-neoforge-1.21.1-0.1.0.jar` | NeoForge 1.21.1 |
-| `ctsonnet-fabric-1.21.1-0.1.0.jar` | Fabric 1.21.1 |
-| `ctsonnet-neoforge-26.3-0.1.0.jar` | NeoForge 26.3 |
-| `ctsonnet-fabric-26.3-0.1.0.jar` | Fabric 26.3 |
+| `ctsonnet-forge-1.20.1-0.1.1.jar` | Forge 1.20.1 |
+| `ctsonnet-neoforge-1.21.1-0.1.1.jar` | NeoForge 1.21.1 |
+| `ctsonnet-fabric-1.21.1-0.1.1.jar` | Fabric 1.21.1 |
+| `ctsonnet-neoforge-26.3-0.1.1.jar` | NeoForge 26.3 |
+| `ctsonnet-fabric-26.3-0.1.1.jar` | Fabric 26.3 |
 
 **Forge 1.20.1 only:** run `gradlew build` in this folder.
 

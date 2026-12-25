@@ -197,7 +197,7 @@ public final class KurumaLink {
         LiveRace race = new LiveRace(track);
         // AI の車
         for (AiRacePlayer player : PLAYERS.values()) {
-            Entity car = level.getEntity(player.racer().carId);
+            Entity car = player.racer().car(level);
             if (car != null && player.level().dimension().equals(dimension)) {
                 LapTracker tracker = new LapTracker(track);
                 tracker.start(car.getX(), car.getZ());
