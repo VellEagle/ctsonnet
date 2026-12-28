@@ -114,7 +114,7 @@ In multiplayer on NeoForge and Fabric, `nameDistance` is read from each player's
 | `scanRadius` | 320 | How far from the course lines to look for road, in blocks |
 | `maxRoadBlocks` | 800000 | Maximum number of road blocks to read |
 | `respawnSeconds` | 6.0 | Seconds before a stuck AI is put back on the course |
-| `wetGrip` | 0.75 | Grip multiplier the AI expects in rain |
+| `wetGrip` | 0.75 | Grip multiplier the AI expects on a wet road at low speed. With Kuruma 2.4.0 or newer it drops further at high speed, like the real grip does |
 | `showNames` | true | Show names above AI cars |
 | `nameDistance` | 25 | Show names only within this many blocks (1 to 64) |
 | `headlights` | AUTO | AUTO = on when it gets dark, ON = always on, OFF = always off |

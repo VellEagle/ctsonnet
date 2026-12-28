@@ -58,8 +58,8 @@ public final class CTSonnetConfig {
         RESPAWN_SECONDS = b.comment("Seconds an AI may stay stuck or far off the track before it is put back on the track.",
                         "AI が止まったまま・コースから大きく外れたまま、この秒数たったらコースへ戻す。")
                 .defineInRange("respawnSeconds", 6.0, 1.0, 120.0);
-        WET_GRIP = b.comment("Grip multiplier the AI plans with when it is raining.",
-                        "雨のとき、AI が見込むグリップの倍率。")
+        WET_GRIP = b.comment("Grip multiplier the AI plans with on a wet road at low speed. With Kuruma 2.4.0 or newer it drops further at high speed.",
+                        "濡れた路面で AI が見込む、低速でのグリップの倍率。Kuruma 2.4.0 以上では、速いほどさらに下がる。")
                 .defineInRange("wetGrip", 0.75, 0.3, 1.0);
         SHOW_NAMES = b.comment("Show the AI driver's name above its car.",
                         "AI の車の上に名前を出すか。")

@@ -114,7 +114,7 @@ NeoForge・Fabric 版のマルチプレイでは、`nameDistance` だけは見�
 | `scanRadius` | 320 | ラインから何ブロック離れた範囲まで路面を探すか |
 | `maxRoadBlocks` | 800000 | 路面として読むブロック数の上限 |
 | `respawnSeconds` | 6.0 | コースへ戻すまでの秒数 |
-| `wetGrip` | 0.75 | 雨のときに AI が見込むグリップの倍率 |
+| `wetGrip` | 0.75 | 濡れた路面で AI が見込む、低速でのグリップの倍率。Kuruma 2.4.0 以上では、実際のグリップと同じく、速いほどさらに下がる |
 | `showNames` | true | AI の車の上に名前を出すか |
 | `nameDistance` | 25 | 名前を出す距離（ブロック）。これより遠い AI の名前は隠す（1〜64） |
 | `headlights` | AUTO | AI の車のヘッドライト。AUTO で暗くなったら自動で点灯、ON でいつも点灯、OFF で点けない |

@@ -17,7 +17,7 @@ public class RaceTest {
             // 遅い人が前、速い人が後ろのグリッド（抜きが起きるように）
             double diff = 0.4 + 0.6 * k / Math.max(1, cars - 1);
             AiDriver ai = new AiDriver(spec, cap, track, opt, Personality.random("ai" + k, diff, 100 + k));
-            ai.setSurfaceGrip(grip);
+            ai.setSurfaceGrip(grip, 0.0);
             FlatSim s = new FlatSim(spec);
             s.surface = (x, z) -> (t.onRoad(x, z) ? 1.0 : 0.75) * grip;
             int idx = ((-(cars - 1 - k) * 9) % n + n) % n; // 先頭が遅い人

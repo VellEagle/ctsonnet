@@ -6,6 +6,7 @@ import com.jdmmc.kurumamod.item.CarSpawnItem;
 import com.jdmmc.kurumamod.physics.CarInput;
 import com.jdmmc.kurumamod.physics.CarSpec;
 import com.jdmmc.kurumamod.physics.CarState;
+import com.jdmmc.kurumamod.surface.RoadSurface;
 import com.jdmmc.kurumamod.tuning.Regulation;
 import com.velleagle.ctsonnet.CTSonnet;
 import com.velleagle.ctsonnet.CTSonnetConfig;
@@ -387,8 +388,8 @@ public final class AiManager {
                 car.setDriverInput(HOLD);
                 continue;
             }
-            boolean wet = level.isRainingAt(car.blockPosition().above());
-            racer.driver.setSurfaceGrip(wet ? CTSonnetConfig.WET_GRIP.get() : 1.0);
+            double wet = wetness(car);
+            racer.driver.setSurfaceGrip(1.0 - (1.0 - CTSonnetConfig.WET_GRIP.get()) * wet, WET_FADES ? wet : 0.0);
             CarState state = car.carCore().state();
             CarInput input = racer.driver.drive(state, car.getX(), car.getZ(), opponents(level, car));
             car.setDriverInput(input);
@@ -427,6 +428,26 @@ public final class AiManager {
             return false;
         }
         return seconds > 0 && ticks - entry.overSince() >= seconds * 20L && !car.isVehicle();
+    }
+
+    /**
+     * Kuruma が見ている、その車の足元の濡れ具合（0〜1）。雨がやんだあとや、トンネルに入った直後は、しばらく濡れたまま。
+     * 変わるたびに走りの計画を作り直すので、0.25 刻みに丸める（少し多めに見る）。
+     */
+    private static double wetness(CarEntity car) {
+        return Math.max(0.0, Math.ceil(car.carCore().getRenderWetness() * 4.0 - 0.2) / 4.0);
+    }
+
+    /** 濡れた舗装が、速いほど滑るか。Kuruma 2.4.0 からの仕組みなので、その計算があるかで見分ける。 */
+    private static final boolean WET_FADES = wetFades();
+
+    private static boolean wetFades() {
+        try {
+            RoadSurface.class.getMethod("gripScale", double.class, double.class);
+            return true;
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
     }
 
     /** 空がこの暗さになったら点け、これより 1 段明るくなったら消す（夕方の 18 時半ごろと朝の 5 時半ごろ。雷雨の間も点く）。 */

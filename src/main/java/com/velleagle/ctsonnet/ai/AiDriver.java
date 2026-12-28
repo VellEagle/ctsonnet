@@ -168,6 +168,8 @@ public final class AiDriver {
 
     /** 路面の滑りやすさ（雨なら 0.7 など）。 */
     private double surfaceGrip = 1.0;
+    /** 速いほどグリップが落ちる路面なら、その濡れ具合（0〜1）。 */
+    private double gripFades;
 
     public AiDriver(CarSpec spec, CarCapability cap, Track track, double[] optimalOffset, Personality personality) {
         this(spec, cap, track, optimalOffset, personality, null);
@@ -311,9 +313,16 @@ public final class AiDriver {
         paceScale = value;
     }
 
-    public void setSurfaceGrip(double value) {
-        if (Math.abs(value - surfaceGrip) > 1.0e-3) {
+    /**
+     * 路面全体のグリップの見込み。乾いた舗装が 1.0。
+     *
+     * @param value 低速でのグリップの倍率
+     * @param fades 速いほどグリップが落ちる路面なら、その濡れ具合（0〜1）。落ちなければ 0
+     */
+    public void setSurfaceGrip(double value, double fades) {
+        if (Math.abs(value - surfaceGrip) > 1.0e-3 || Math.abs(fades - gripFades) > 1.0e-3) {
             surfaceGrip = value;
+            gripFades = fades;
             rebuildProfile();
         }
     }
@@ -414,7 +423,8 @@ public final class AiDriver {
         for (int i = 0; i < n; i++) {
             grip[i] = learned[i / SEGMENT] * surfaceGrip * roadGrip;
         }
-        target = SpeedProfile.compute(line, cap, grip, personality.pace(), lapBraking * brakeTrust / roadGrip);
+        target = SpeedProfile.compute(line, cap, grip, personality.pace(), lapBraking * brakeTrust / roadGrip,
+                gripFades);
     }
 
     /** 周の終わり。はみ出しかけた区間は控えめに、きれいだった区間は少し攻める。 */
@@ -562,7 +572,7 @@ public final class AiDriver {
                 && Math.abs(speed * state.yawRate) < 1.5 && Math.abs(state.slipAngle()) < 0.03) {
             hardBraking++;
             if (hardBraking > 5) {
-                double got = (braked / FlatSim.TICK - GRAVITY * line.slope[i]) / (cap.brakeAt(v) * grip0(i) / roadGrip);
+                double got = (braked / FlatSim.TICK - GRAVITY * line.slope[i]) / (cap.brakeAt(v) * grip0(i, v) / roadGrip);
                 if (got > 0.2 && got < 1.5) {
                     brakeTrust += clamp(clamp(got, 0.5, 1.0) - brakeTrust, -0.02, 0.004);
                 }
@@ -574,7 +584,7 @@ public final class AiDriver {
             // 滑ると分かったら、次の周を待たずに、次のコーナーから早めに踏む
             rebuildProfile();
         }
-        double brakeMax = cap.brakeAt(Math.max(0.0, v)) * grip0(i) * brakeTrust / roadGrip;
+        double brakeMax = cap.brakeAt(Math.max(0.0, v)) * grip0(i, v) * brakeTrust / roadGrip;
         double needFraction = brakeMax > 0.0 ? need / brakeMax : 0.0;
         double throttle;
         double brake;
@@ -648,9 +658,9 @@ public final class AiDriver {
         return pedals(spec, state, throttle, brake, axis);
     }
 
-    /** 点 i のグリップの倍率。 */
-    private double grip0(int i) {
-        return grip == null ? 1.0 : grip[i];
+    /** 点 i を速さ v で走るときのグリップの倍率。 */
+    private double grip0(int i, double v) {
+        return (grip == null ? 1.0 : grip[i]) * SpeedProfile.fade(gripFades, v);
     }
 
     /** 動けないまま、これだけ経ったら下がる [ティック]。 */
